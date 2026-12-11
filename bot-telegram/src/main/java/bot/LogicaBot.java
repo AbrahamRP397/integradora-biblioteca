@@ -45,8 +45,8 @@ public class LogicaBot {
             JSONObject libro = libros.getJSONObject(i);
             respuesta.append(libro.optInt("id")).append(". ")
                     .append(libro.optString("titulo", "Sin título"));
-            String autor = libro.optString("autorNombre", "");
-            if (!autor.isEmpty()) respuesta.append(" — ").append(autor);
+            String autor = nombreAutor(libro);
+            if (!autor.equals("Sin autor")) respuesta.append(" — ").append(autor);
             respuesta.append("\n");
         }
         return respuesta.toString();
@@ -64,7 +64,17 @@ public class LogicaBot {
         return "Libro: " + libro.optString("titulo", "Sin título")
                 + "\nID: " + libro.optInt("id")
                 + "\nSección: " + libro.optString("seccion", "Sin sección")
-                + "\nAutor: " + libro.optString("autorNombre", "Sin autor");
+                + "\nAutor: " + nombreAutor(libro);
+    }
+
+    private String nombreAutor(JSONObject libro) {
+        Object datoAutor = libro.opt("autor");
+        if (datoAutor instanceof JSONObject autor) {
+            String nombre = autor.optString("nombre", "").trim();
+            if (!nombre.isEmpty()) return nombre;
+        }
+        String nombreAnterior = libro.optString("autorNombre", "").trim();
+        return nombreAnterior.isEmpty() ? "Sin autor" : nombreAnterior;
     }
 
     private String autores() throws Exception {
