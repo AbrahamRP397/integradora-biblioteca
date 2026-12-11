@@ -12,8 +12,7 @@ public class LogicaBot {
         String minusculas = texto.toLowerCase();
 
         try {
-            if (minusculas.equals("hola") || minusculas.equals("menu") || minusculas.equals("/start")
-                    || minusculas.equals("/ayuda") || minusculas.equals("/help")) {
+            if (minusculas.equals("hola") || minusculas.equals("menu") || minusculas.equals("/start") || minusculas.equals("/ayuda") || minusculas.equals("/help")) {
                 return menu();
             }
             if (minusculas.equals("listar") || minusculas.equals("/listar")) return listar();
@@ -27,11 +26,7 @@ public class LogicaBot {
     }
 
     private String menu() {
-        return "Hola, soy el bot de la biblioteca. Puedes usar:\n"
-                + "/listar — ver libros\n"
-                + "/buscar ID — consultar un libro\n"
-                + "/autores — consultar autores e IDs\n"
-                + "/agregar título | SECCION | autorId — agregar un libro";
+        return "Hola, soy el bot de la biblioteca. Puedes usar:\n" + "/listar — ver libros\n" + "/buscar ID — consultar un libro\n" + "/autores — consultar autores e IDs\n" + "/agregar título | SECCION | autorId — agregar un libro";
     }
 
     private String listar() throws Exception {
@@ -43,8 +38,7 @@ public class LogicaBot {
         StringBuilder respuesta = new StringBuilder("Libros:\n");
         for (int i = 0; i < libros.length(); i++) {
             JSONObject libro = libros.getJSONObject(i);
-            respuesta.append(libro.optInt("id")).append(". ")
-                    .append(libro.optString("titulo", "Sin título"));
+            respuesta.append(libro.optInt("id")).append(". ").append(libro.optString("titulo", "Sin título"));
             String autor = nombreAutor(libro);
             if (!autor.equals("Sin autor")) respuesta.append(" — ").append(autor);
             respuesta.append("\n");
@@ -61,10 +55,7 @@ public class LogicaBot {
         if (json == null) return "No encontré un libro con ese ID.";
 
         JSONObject libro = new JSONObject(json);
-        return "Libro: " + libro.optString("titulo", "Sin título")
-                + "\nID: " + libro.optInt("id")
-                + "\nSección: " + libro.optString("seccion", "Sin sección")
-                + "\nAutor: " + nombreAutor(libro);
+        return "Libro: " + libro.optString("titulo", "Sin título") + "\nID: " + libro.optInt("id") + "\nSección: " + libro.optString("seccion", "Sin sección") + "\nAutor: " + nombreAutor(libro);
     }
 
     private String nombreAutor(JSONObject libro) {
@@ -86,8 +77,16 @@ public class LogicaBot {
         StringBuilder respuesta = new StringBuilder("Autores:\n");
         for (int i = 0; i < autores.length(); i++) {
             JSONObject autor = autores.getJSONObject(i);
-            respuesta.append(autor.optInt("id")).append(". ")
-                    .append(autor.optString("nombre", "Sin nombre")).append("\n");
+            respuesta.append(autor.optInt("id")).append(". ").append(autor.optString("nombre", "Sin nombre")).append("\n");
+            JSONArray librosAutor = autor.optJSONArray("libros");
+            if (librosAutor == null || librosAutor.isEmpty()) {
+                respuesta.append("  Sin libros registrados\n");
+            } else {
+                for (int j = 0; j < librosAutor.length(); j++) {
+                    JSONObject libro = librosAutor.getJSONObject(j);
+                    respuesta.append("  - ").append(libro.optString("titulo", "Sin título")).append("\n");
+                }
+            }
         }
         return respuesta.toString();
     }
