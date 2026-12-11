@@ -11,7 +11,7 @@
     <groupId>com.biblioteca</groupId>
     <artifactId>principal</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <packaging>war</packaging>
+    <packaging>jar</packaging>
     <name>api-spring</name>
     <description>api-spring</description>
     <url/>
